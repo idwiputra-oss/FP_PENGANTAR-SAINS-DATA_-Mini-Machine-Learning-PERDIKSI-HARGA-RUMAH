@@ -1,0 +1,13 @@
+=== HASIL RINGKASAN STATISTIK & EVALUASI MACHINE LEARNING ===
+
+1. Rata-rata Nilai Kolom Utama:
+   - Avg. Area Income: 68,583.11
+   - Avg. Area House Age: 5.98
+   - Avg. Area Number of Rooms: 6.99
+   - Price: 1,232,072.65
+
+2. Performa Model:
+   - Akurasi Model (R2 Score): 91.80%
+
+3. Hasil Simulasi Prediksi Rumah Baru:
+   - Estimasi Prediksi Harga AI: $1,250,170.95

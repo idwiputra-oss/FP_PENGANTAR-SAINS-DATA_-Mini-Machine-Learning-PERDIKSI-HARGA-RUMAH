@@ -1,68 +1,36 @@
-# File: main.py
 import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import r2_score
-import os
+from utils import muat_data, periksa_missing_values, hitung_statistik, latih_dan_evaluasi, buat_grafik, tulis_ke_file
 
-print("=== MINI MACHINE LEARNING: PREDIKSI HARGA RUMAH (USA HOUSING) ===\n")
+print("=== PROGRAM UTAMA SAINS DATA: PREDIKSI HARGA RUMAH ===")
 
-# 1. MEMBACA DATASET DARI FOLDER LOKAL (Jauh lebih cepat & aman)
+# 1. Memuat Data dari Folder dataset/
 csv_path = "archive/USA_Housing.csv"
-print(f"-> Sedang memuat dataset dari {csv_path}...")
-df = pd.read_csv(csv_path)
+df = muat_data(csv_path)
+print(f"-> Sukses memuat dataset dari {csv_path}")
 
-print("\n--- Tampilan 5 Data Pertama (df.head()) ---")
-print(df.head())
-print("\n" + "="*50 + "\n")
+# 2. Memeriksa Missing Values
+missing = periksa_missing_values(df)
+print("\n-> Pemeriksaan Missing Values:")
+print(missing[missing > 0] if missing.sum() > 0 else "   Aman! Tidak ada data kosong.")
 
-# 2. MEMISAHKAN FITUR (X) DAN TARGET (Y)
-X = df[['Avg. Area Income', 'Avg. Area House Age', 'Avg. Area Number of Rooms', 'Avg. Area Number of Bedrooms', 'Area Population']]
-y = df['Price']
+# 3. Analisis Statistik Deskriptif
+mean_stats = hitung_statistik(df)
 
-# 3. MEMBAGI DATA MENJADI DATA TRAIN (80%) & DATA TEST (20%)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+# 4. Melatih & Mengevaluasi Model Regresi Linear
+model, r2, y_test, y_pred = latih_dan_evaluasi(df)
+print(f"\n-> Model Sukses Dilatih! Akurasi Model (R2 Score): {r2 * 100:.2f}%")
 
-# 4. TRAINING MODEL (MENGGUNAKAN LINEAR REGRESSION)
-model = LinearRegression()
-model.fit(X_train, y_train)
-print("-> Model Machine Learning berhasil dilatih menggunakan Linear Regression!")
+# 5. Visualisasi (Membuat 2 Grafik)
+buat_grafik(y_test, y_pred, df)
+print("-> Sukses membuat 2 jenis grafik visualisasi ('grafik_prediksi.png' & 'grafik_distribusi.png')")
 
-# 5. EVALUASI MODEL
-y_pred = model.predict(X_test)
-r2 = r2_score(y_test, y_pred)
-print(f"-> Akurasi Model (R2 Score): {r2 * 100:.2f}%")
+# 6. Simulasi Prediksi Data Baru
+rumah_baru = pd.DataFrame([[70000, 6, 7, 4, 35000]], 
+                          columns=['Avg. Area Income', 'Avg. Area House Age', 'Avg. Area Number of Rooms', 
+                                   'Avg. Area Number of Bedrooms', 'Area Population'])
+prediksi_harga = model.predict(rumah_baru)[0]
+print(f"-> Simulasi Rumah Baru: Estimasi Prediksi Harga AI = ${prediksi_harga:,.2f}")
 
-# 6. MEMBUAT GRAFIK EVALUASI & MENYIMPAN KE FOLDER OUTPUT
-if not os.path.exists('output'):
-    os.makedirs('output')
-
-plt.figure(figsize=(8, 5))
-plt.scatter(y_test, y_pred, color='teal', edgecolors='k', alpha=0.5)
-plt.plot([min(y_test), max(y_test)], [min(y_test), max(y_test)], color='red', linestyle='--', lw=2)
-plt.xlabel('Harga Rumah Sebenarnya (Actual Price)')
-plt.ylabel('Harga Rumah Hasil Prediksi AI (Predicted Price)')
-plt.title('Grafik Evaluasi Performa Model Prediksi Harga Rumah')
-plt.grid(True)
-
-# Simpan grafik ke folder output sesuai ketentuan UAS
-plt.savefig('output/grafik_evaluasi.png')
-print("-> Grafik evaluasi berhasil disimpan di folder 'output/grafik_evaluasi.png'")
-plt.close()
-
-print("\n" + "="*50 + "\n")
-
-# 7. SIMULASI PREDIKSI DATA BARU (RUMAH BARU)
-print("--- Simulasi Prediksi Rumah Baru ---")
-# Masukkan data ke dalam DataFrame lengkap dengan nama kolomnya agar tidak memicu warning
-rumah_baru_df = pd.DataFrame([[70000, 6, 7, 4, 35000]], columns=[
-    'Avg. Area Income', 'Avg. Area House Age', 'Avg. Area Number of Rooms', 
-    'Avg. Area Number of Bedrooms', 'Area Population'
-])
-
-prediksi_harga = model.predict(rumah_baru_df)
-print(f"Karakteristik Rumah Baru:")
-print(f"- Rata-rata Pendapatan Wilayah: $70,000\n- Umur Rumah: 6 Tahun\n- Jumlah Kamar: 7\n- Jumlah Kamar Tidur: 4\n- Populasi Wilayah: 35,000")
-print(f"-> Estimasi Prediksi Harga AI: ${prediksi_harga[0]:,.2f}")
+# 7. Penerapan File I/O (Menulis Otomatis ke txt)
+tulis_ke_file("hasil_analisis.txt", mean_stats, r2, prediksi_harga)
+print("\n[SUKSES] Seluruh ringkasan statistik berhasil disimpan ke 'hasil_analisis.txt'!")
